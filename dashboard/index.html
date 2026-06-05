@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank of India - Real-time ML Transaction Fraud & Mule Account Detection Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js Local -->
+    <script src="chart.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Top Glowing Header Bar -->
+    <header class="app-header">
+        <div class="header-logo-section">
+            <div class="boi-logo">
+                <span class="star">★</span>
+                <span class="text">Bank of India</span>
+            </div>
+            <div class="divider"></div>
+            <div class="app-title-group">
+                <h1>AI-DRIVEN MULE HUNTER CORE</h1>
+                <p class="subtitle">Real-time Transaction Fraud & Mule Account Detection Engine</p>
+            </div>
+        </div>
+
+        <div class="system-status-container">
+            <div class="status-indicator">
+                <span class="pulse-dot"></span>
+                <span class="status-text">LIVE MONITORING</span>
+            </div>
+            <div class="blockchain-ledger-indicator">
+                <i class="fa-solid fa-link-slash chain-icon blink"></i>
+                <span id="ledger-status">BLOCKCHAIN LEDGER: ON</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="dashboard-grid">
+        <!-- Sidebar Controls & Metrics -->
+        <section class="control-metrics-panel">
+            <!-- Simulation Controls -->
+            <div class="glass-card control-card">
+                <h3><i class="fa-solid fa-sliders"></i> ENGINE CONTROLS</h3>
+                <div class="simulation-controls">
+                    <button id="btn-play-pause" class="btn btn-primary" title="Play/Pause Simulation">
+                        <i class="fa-solid fa-play"></i> <span id="lbl-play">PLAY</span>
+                    </button>
+                    <button id="btn-restart" class="btn btn-secondary" title="Restart Simulation">
+                        <i class="fa-solid fa-rotate-left"></i> RESET
+                    </button>
+                </div>
+                <div class="simulation-speed-group">
+                    <label for="range-speed">Simulation Pacing: <span id="lbl-speed">500ms</span></label>
+                    <input type="range" id="range-speed" min="50" max="2000" step="50" value="500">
+                </div>
+                <div class="clock-display">
+                    <span class="label">SIMULATION CLOCK:</span>
+                    <span id="simulation-clock" class="time-value">--:--:--</span>
+                </div>
+            </div>
+
+            <!-- Metrics Panel -->
+            <div class="glass-card metrics-card">
+                <h3><i class="fa-solid fa-chart-line"></i> PERFORMANCE METRICS</h3>
+                
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <span class="metric-label">TOTAL SCANNED</span>
+                        <span id="metric-scanned" class="metric-value">0</span>
+                    </div>
+                    <div class="metric-item legit">
+                        <span class="metric-label">LEGIT DETECTED</span>
+                        <span id="metric-legit" class="metric-value">0</span>
+                    </div>
+                    <div class="metric-item alert">
+                        <span class="metric-label">FRAUD ALERTS</span>
+                        <span id="metric-fraud" class="metric-value">0</span>
+                    </div>
+                    <div class="metric-item rate">
+                        <span class="metric-label">FRAUD RATE</span>
+                        <span id="metric-fraud-rate" class="metric-value">0.00%</span>
+                    </div>
+                </div>
+
+                <div class="ml-accuracy-banner">
+                    <div class="banner-title"><i class="fa-solid fa-shield-halved"></i> XGBoost-RF-EIF Ensemble Validation Metrics</div>
+                    <div class="accuracy-metrics">
+                        <span><strong>ROC-AUC:</strong> 0.985</span>
+                        <span><strong>Precision:</strong> 98.1%</span>
+                        <span><strong>Recall:</strong> 85.4%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time Charts Panel -->
+            <div class="glass-card charts-card">
+                <h3><i class="fa-solid fa-chart-area"></i> REAL-TIME VISUALIZATIONS</h3>
+                
+                <!-- Chart 1: Scrolling Risk timeline -->
+                <div class="chart-container">
+                    <canvas id="chart-risk-profile"></canvas>
+                </div>
+
+                <!-- Chart 2: Cumulative growth -->
+                <div class="chart-container">
+                    <canvas id="chart-operational-growth"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Live Transaction Feed -->
+        <section class="live-feed-panel">
+            <div class="glass-card feed-card">
+                <div class="feed-header">
+                    <div class="feed-title-area">
+                        <h2><i class="fa-solid fa-satellite-dish"></i> TRANSACTION LOG STREAM</h2>
+                        <p class="subtitle">Scanned transactions from UPI & Card payment rails</p>
+                    </div>
+                    <div class="feed-filters">
+                        <div class="search-bar">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="txt-search" placeholder="Search accounts, names...">
+                        </div>
+                        <div class="filter-tabs">
+                            <button class="tab-btn active" data-filter="all">All</button>
+                            <button class="tab-btn" data-filter="critical"><span class="badge badge-critical">Critical</span></button>
+                            <button class="tab-btn" data-filter="warning"><span class="badge badge-warning">Warning</span></button>
+                            <button class="tab-btn" data-filter="cleared"><span class="badge badge-safe">Cleared</span></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transaction Table Container -->
+                <div class="table-container">
+                    <table class="transaction-table">
+                        <thead>
+                            <tr>
+                                <th>TIME</th>
+                                <th>INDEX</th>
+                                <th>CUSTOMER</th>
+                                <th>ACCOUNT / CARD</th>
+                                <th>LOCATION</th>
+                                <th>AMOUNT</th>
+                                <th>ML RISK</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transaction-rows">
+                            <!-- Rows will be injected here via app.js -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Detail Investigation Drawer (Palantir style Ontology View) -->
+        <section class="investigation-panel">
+            <div class="glass-card detail-card" id="detail-drawer">
+                <div class="drawer-placeholder" id="drawer-placeholder">
+                    <div class="icon-wrap">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <h3>SELECT A TRANSACTION</h3>
+                    <p>Click on any transaction in the log stream to view its detailed fraud metrics, structural graph ontology, SHAP risk factors, and cryptographic blockchain hash.</p>
+                </div>
+
+                <div class="drawer-content hidden" id="drawer-content">
+                    <div class="drawer-header">
+                        <h2>CASE FILE: INVESTIGATION</h2>
+                        <span id="case-id" class="badge">#0</span>
+                    </div>
+
+                    <!-- Risk Dial & Ensemble Scorecard -->
+                    <div class="scorecard-section">
+                        <div class="risk-gauge-container">
+                            <div class="risk-ring-bg"></div>
+                            <div class="risk-ring-fill" id="risk-dial"></div>
+                            <div class="risk-gauge-text">
+                                <span id="risk-percentage">0%</span>
+                                <span class="label">RISK SCORE</span>
+                            </div>
+                        </div>
+
+                        <div class="scorecard-details">
+                            <h4>ML Ensemble Scorecard</h4>
+                            <div class="score-bar-group">
+                                <div class="score-label"><span>XGBoost Probability</span> <span id="score-xgb">0%</span></div>
+                                <div class="progress-bar"><div class="fill xgb" id="bar-xgb" style="width: 0%"></div></div>
+                            </div>
+                            <div class="score-bar-group">
+                                <div class="score-label"><span>RandomForest Prob</span> <span id="score-rf">0%</span></div>
+                                <div class="progress-bar"><div class="fill rf" id="bar-rf" style="width: 0%"></div></div>
+                            </div>
+                            <div class="score-bar-group">
+                                <div class="score-label"><span>Isolation Forest (EIF)</span> <span id="score-iso">0%</span></div>
+                                <div class="progress-bar"><div class="fill iso" id="bar-iso" style="width: 0%"></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Account Profile Information (Ontology Object Properties) -->
+                    <div class="section-container profile-section">
+                        <h4><i class="fa-solid fa-id-card"></i> Account Owner Profile</h4>
+                        <div class="profile-grid">
+                            <div class="profile-field">
+                                <span class="label">Name:</span>
+                                <span id="detail-name" class="val">--</span>
+                            </div>
+                            <div class="profile-field">
+                                <span class="label">Age:</span>
+                                <span id="detail-age" class="val">--</span>
+                            </div>
+                            <div class="profile-field">
+                                <span class="label">Occupation:</span>
+                                <span id="detail-occupation" class="val">--</span>
+                            </div>
+                            <div class="profile-field">
+                                <span class="label">Credit Score:</span>
+                                <span id="detail-credit" class="val">--</span>
+                            </div>
+                            <div class="profile-field span-2">
+                                <span class="label">Card Info:</span>
+                                <span id="detail-card" class="val">--</span>
+                            </div>
+                            <div class="profile-field span-2">
+                                <span class="label">Account Balance:</span>
+                                <span id="detail-balance" class="val">--</span>
+                            </div>
+                            <div class="profile-field span-2">
+                                <span class="label">Original CSV Row:</span>
+                                <span id="detail-row-idx" class="val" style="color: var(--color-accent-boi-orange); font-weight: 700;">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Graph Ontology Relationship Diagram (Digital Twin Visualization) -->
+                    <div class="section-container graph-ontology-section">
+                        <h4><i class="fa-solid fa-circle-nodes"></i> Semantic Network Relations (Ontology)</h4>
+                        <div class="ontology-visualizer">
+                            <div class="ontology-node customer-node" title="Customer Identity Object">
+                                <i class="fa-solid fa-user"></i>
+                                <span class="node-lbl">Identity</span>
+                            </div>
+                            <div class="ontology-link active-link"></div>
+                            <div class="ontology-node account-node" title="Bank Account Node">
+                                <i class="fa-solid fa-wallet"></i>
+                                <span class="node-lbl">Account</span>
+                            </div>
+                            <div class="ontology-link active-link text-center font-bold" id="link-txn-type">← Transacts</div>
+                            <div class="ontology-node merchant-node" title="Merchant Node">
+                                <i class="fa-solid fa-store"></i>
+                                <span class="node-lbl">Merchant</span>
+                            </div>
+                            <div class="ontology-link device-link" id="link-device-status"></div>
+                            <div class="ontology-node device-node" id="node-device" title="Access Device Object">
+                                <i class="fa-solid fa-mobile-screen-button"></i>
+                                <span class="node-lbl">Device</span>
+                            </div>
+                        </div>
+                        <p class="ontology-legend">Nodes capture relational schemas. Red lines show anomalies.</p>
+                    </div>
+
+                    <!-- Risk Factors (Explainable AI / SHAP / GAT Weights) -->
+                    <div class="section-container explainability-section">
+                        <h4><i class="fa-solid fa-brain"></i> Neural Explainability & SHAP Risk Factors</h4>
+                        <div id="risk-factors-list" class="risk-factors-list">
+                            <!-- Factors will be dynamically inserted -->
+                        </div>
+                    </div>
+
+                    <!-- Core Regulatory Signals (18 Key Features) -->
+                    <div class="section-container core-signals-section">
+                        <h4><i class="fa-solid fa-clipboard-list"></i> Core Regulatory Signals (18 Key Features)</h4>
+                        <div id="core-signals-grid" class="core-signals-grid">
+                            <!-- Injected dynamically by app.js -->
+                        </div>
+                    </div>
+
+                    <!-- Gemma AI compliance advisor section -->
+                    <div class="section-container gemma-compliance-section">
+                        <div class="gemma-header">
+                            <h4><i class="fa-solid fa-brain" style="color: #ab47bc;"></i> Gemma AI Compliance Advisor</h4>
+                            <span class="gemma-status-badge"><i class="fa-solid fa-bolt"></i> Extra Power Layer</span>
+                        </div>
+                        <div class="gemma-control-area">
+                            <button id="btn-gemma-explain" class="action-btn btn-gemma" title="Query Local Gemma + RAG Guidelines">
+                                <i class="fa-solid fa-magnifying-glass-chart"></i> GENERATE COMPLIANCE ADVICE
+                            </button>
+                        </div>
+                        <div id="gemma-results-box" class="gemma-results-box hidden">
+                            <div class="gemma-section">
+                                <div class="subheading"><i class="fa-solid fa-quote-left"></i> AI AUDIT EXPLANATION</div>
+                                <p id="gemma-explanation-text">--</p>
+                            </div>
+                            <div class="gemma-section">
+                                <div class="subheading"><i class="fa-solid fa-clipboard-check"></i> NPCI/RBI RECOMMENDED ACTIONS</div>
+                                <p id="gemma-recommendation-text" style="white-space: pre-line;">--</p>
+                            </div>
+                            <div class="gemma-section">
+                                <div class="subheading"><i class="fa-solid fa-book-open-reader"></i> RETRIEVED REGULATORY CITATIONS (RAG)</div>
+                                <div id="gemma-citations-list" class="citations-list">
+                                    <!-- Injected dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Blockchain Immutable Audit Hash -->
+                    <div class="section-container blockchain-section">
+                        <div class="blockchain-header">
+                            <h4><i class="fa-solid fa-shield-halved"></i> Immutable Ledger Verification</h4>
+                            <span class="verified-badge"><i class="fa-solid fa-circle-check"></i> Verified</span>
+                        </div>
+                        <div class="hash-box">
+                            <span class="label">BLOCK HASH:</span>
+                            <span id="detail-hash" class="hash-value">--</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Controls for Analyst -->
+                    <div class="action-buttons">
+                        <button id="btn-approve" class="action-btn btn-approve">
+                            <i class="fa-solid fa-circle-check"></i> CLEAR ACCOUNT
+                        </button>
+                        <button id="btn-block" class="action-btn btn-block">
+                            <i class="fa-solid fa-circle-xmark"></i> FREEZE MULE
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <p>&copy; 2026 Bank of India. Deployed for Cybersecurity & AI Hackathon 2026. Powered by XGBoost, Graph Neural Networks, and Extended Isolation Forests.</p>
+    </footer>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Include App Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
