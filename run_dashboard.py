@@ -103,8 +103,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         except Exception as e:
             print(f"[!] RAG retrieval failed: {e}")
 
-        # Get Gemma explanation & recommendations
-        explanation, recommendation = self.query_local_gemma_prototype(txn, matching_chunks)
+        # Get IBM Granite explanation & recommendations
+        explanation, recommendation = self.query_local_granite_prototype(txn, matching_chunks)
 
         response_data = {
             "index": txn_idx,
@@ -124,8 +124,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
         self.send_json_response(response_data)
 
-    def query_local_gemma_prototype(self, txn, chunks):
-        # Format prompt for Gemma
+    def query_local_granite_prototype(self, txn, chunks):
+        # Format prompt for IBM Granite
         context_str = "\n\n".join([f"Source: {c['source_title']}\n{c['text']}" for c in chunks])
         prompt = f"""
 You are a banking compliance expert auditing a transaction flagged as suspicious by our machine learning models.
@@ -145,13 +145,13 @@ Please respond strictly in JSON format with two keys:
 1. "explanation": A detailed, professional, plain-English summary explaining why this transaction violates the guidelines. Mention the model as the detection power and refer to the specific RBI/NPCI clauses.
 2. "recommendation": A list of clear, actionable steps for the compliance officer.
 """
-        # Call local Ollama Gemma API if active
+        # Call local Ollama IBM Granite API if active
         if 'rag_engine' in globals() and rag_engine.engine.is_ollama_active:
             try:
                 response = requests.post(
                     "http://localhost:11434/api/generate",
                     json={
-                        "model": "gemma:2b",
+                        "model": "granite3-instruct:2b",
                         "prompt": prompt,
                         "stream": False,
                         "format": "json"
@@ -167,7 +167,7 @@ Please respond strictly in JSON format with two keys:
                             rec = "\n".join([f"• {r}" for r in rec])
                         return exp, rec
             except Exception as e:
-                print(f"[!] Live Gemma call failed: {e}. Falling back to prototype template.")
+                print(f"[!] Live IBM Granite call failed: {e}. Falling back to prototype template.")
 
         # Fallback Template Engine
         return self.generate_prototype_template(txn, chunks)
@@ -176,7 +176,7 @@ Please respond strictly in JSON format with two keys:
         risk_score_pct = int(txn.get("risk_score", 0) * 100)
         risk_factors = [f.get("factor") for f in txn.get("risk_factors", [])]
         
-        explanation = f"Gemma Compliance Advisor (Local AI Power Layer): This transaction was flagged by our XGBoost-RF-EIF ensemble model with a high risk score of {risk_score_pct}%. "
+        explanation = f"IBM Granite Compliance Advisor (Local AI Power Layer): This transaction was flagged by our XGBoost-RF-EIF ensemble model with a high risk score of {risk_score_pct}%. "
         
         has_device_share = "Coordinated Device Sharing" in risk_factors
         has_emulator = "Android Emulator Detected" in risk_factors
@@ -241,7 +241,7 @@ def start_server():
     # Serve the files
     socketserver.TCPServer.allow_reuse_address = True
     with socketserver.TCPServer(("", PORT), Handler) as httpd:
-        print(f"\n[+] Bank of India Fraud Dashboard Server running at:")
+        print(f"\n[+] Fraud & Mule Account Detection Dashboard Server running at:")
         print(f"    http://localhost:{PORT}/")
         print("    Press Ctrl+C to stop the server.\n")
         httpd.serve_forever()

@@ -1,7 +1,6 @@
-# AI-Driven Mule Account & Fraud Detection Engine — Bank of India
+# AI-Driven Mule Account & Fraud Detection Engine
 
-> **PSB's Cybersecurity, Fraud & Artificial Intelligence Hackathon 2026**
-> Real-time Transaction Fraud Detection & Money Mule Classification System
+> **Mule Hunter Core** — Real-time Transaction Fraud Detection & Money Mule Classification System
 
 ---
 
@@ -115,6 +114,8 @@ The following 18 features are identified as **high-relevance signals** for mule 
 
 ## Architecture — "Defense in Depth" Pipeline
 
+![Mule Hunter Pipeline Blueprint](mule_hunter_pipeline.png)
+
 ```
 ┌──────────────────────────────────────────────────────────────────┐
 │                     RAW TRANSACTION DATA                         │
@@ -133,28 +134,28 @@ The following 18 features are identified as **high-relevance signals** for mule 
                            │
           ┌────────────────┼────────────────┐
           ▼                ▼                ▼
-┌──────────────┐  ┌──────────────┐  ┌──────────────┐
-│   LAYER 1    │  │   LAYER 2    │  │   LAYER 3    │
-│  SUPERVISED  │  │  UNSUPERVISED│  │  STRUCTURAL  │
-│              │  │              │  │              │
-│  XGBoost     │  │  Isolation   │  │  Graph       │
-│  Classifier  │  │  Forest (EIF)│  │  Topology    │
-│  (300 trees) │  │  (anomaly    │  │  Metrics     │
-│              │  │   scoring)   │  │  (PageRank,  │
-│  Random      │  │              │  │  Betweenness)│
-│  Forest      │  │              │  │              │
-│  (200 trees) │  │              │  │              │
-└──────┬───────┘  └──────┬───────┘  └──────┬───────┘
-       │                 │                 │
-       └────────┬────────┘────────┬────────┘
-                │                 │
-                ▼                 ▼
+ ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+ │   LAYER 1    │  │   LAYER 2    │  │   LAYER 3    │
+ │  SUPERVISED  │  │  UNSUPERVISED│  │  STRUCTURAL  │
+ │              │  │              │  │              │
+ │  XGBoost     │  │  Isolation   │  │  Graph       │
+ │  Classifier  │  │  Forest (EIF)│  │  Topology    │
+ │  (300 trees) │  │  (anomaly    │  │  Metrics     │
+ │              │  │   scoring)   │  │  (PageRank,  │
+ │  Random      │  │              │  │  Betweenness)│
+ │  Forest      │  │              │  │              │
+ │  (200 trees) │  │              │  │              │
+ └──────┬───────┘  └──────┬───────┘  └──────┬───────┘
+        │                 │                 │
+        └────────┬────────┘────────┬────────┘
+                 │                 │
+                 ▼                 ▼
 ┌──────────────────────────────────────────────────────────────────┐
 │  SIGNAL FUSION: WEIGHTED ENSEMBLE                                │
 │                                                                  │
-│  Risk = 0.45 × XGBoost + 0.30 × RandomForest + 0.25 × IsoForest│
+│  Risk = 0.45 × XGBoost + 0.30 × RandomForest + 0.25 × IsoForest  │
 │                                                                  │
-│  Decision Threshold: 0.35 (tuned for F1-max)                    │
+│  Decision Threshold: 0.35 (tuned for F1-max)                     │
 └──────────────────────────┬───────────────────────────────────────┘
                            │
                            ▼
@@ -182,7 +183,12 @@ The following 18 features are identified as **high-relevance signals** for mule 
 ### Prerequisites
 ```
 Python 3.10+
-pip install pandas numpy scikit-learn xgboost imbalanced-learn joblib
+pip install pandas numpy scikit-learn xgboost imbalanced-learn joblib pypdf requests
+```
+
+*(Optional: Install `docling` to leverage IBM Docling document parsing for guidelines)*
+```bash
+pip install docling
 ```
 
 ### Step 1: Generate Simulation Data
@@ -213,10 +219,11 @@ Opens `http://localhost:8000` in your browser automatically.
 ## Project Structure
 
 ```
-Bank of India/
+project-root/
 ├── DataSet.csv                     # Source dataset (9,082 × 3,925)
 ├── generate_simulation_data.py     # ML pipeline + JSON export
 ├── run_dashboard.py                # Local HTTP server launcher
+├── rag_engine.py                   # IBM Docling & Granite RAG query module
 ├── model.ipynb                     # Original Jupyter notebook (EDA/training)
 ├── test_model.py                   # Original standalone model evaluation
 │
@@ -249,8 +256,9 @@ The ensemble classification pipeline (`0.45 * XGBoost + 0.30 * RandomForest + 0.
 
 ## Compliance & Security Features
 
-- **Gemma AI RAG Master Overlay (Extra Power Layer)**: Integrates a local Gemma LLM prototype via Ollama and a custom compliance RAG engine ([rag_engine.py](file:///d:/Hackathons/Bank%20of%20India/rag_engine.py)). It serves as an additional validation layer that analyzes transaction anomalies (e.g. proxy usage, device sharing, night velocity) against a local repository of official RBI and NPCI PDF guidelines. This provides plain-English audit reasoning and compliance recommendations.
-- **Core Regulatory Signals (18 Key Features)**: Integrates the 18 specific banking features (F115, F321, F527, etc.) defined by Bank of India. The compliance dashboard maps their unscaled values into categorized domains (Volumetrics, Velocity, Device, Network, Behavioral, Demographic) and highlights anomalies in real time.
+- **IBM Granite AI RAG Compliance Advisor**: Powered by a local **IBM Granite-3.0** model (`granite3-instruct`) via Ollama and a custom compliance RAG engine ([rag_engine.py](file:///d:/Hackathons/Bank%20of%20India/rag_engine.py)). It serves as an additional validation layer that analyzes transaction anomalies (e.g. proxy usage, device sharing, night velocity) against a local repository of official RBI and NPCI PDF guidelines. This provides plain-English audit reasoning and compliance recommendations.
+- **IBM Docling Document Parsing**: The RAG engine leverages **IBM Docling** to convert complex RBI/NPCI guidelines (PDFs) into layout-aware markdown text with table layouts preserved, providing high-fidelity context retrieval.
+- **Core Regulatory Signals (18 Key Features)**: Integrates the 18 specific banking features (F115, F321, F527, etc.) defined for the detection pipeline. The compliance dashboard maps their unscaled values into categorized domains (Volumetrics, Velocity, Device, Network, Behavioral, Demographic) and highlights anomalies in real time.
 - **Immutable Audit Trail**: Every transaction decision is SHA-256 hashed into a simulated Merkle-tree ledger for regulatory audit compliance.
 - **Explainable AI**: Plain-English risk factor narratives (Location Deviance, OTP Bypass, Velocity Alerts, Emulator Detection, Device Sharing, Dormant Reactivation).
 - **Analyst-in-the-Loop**: Human compliance officers can override ML decisions via the dashboard, with metrics auto-recalculating to reflect manual actions.
@@ -265,17 +273,13 @@ The ensemble classification pipeline (`0.45 * XGBoost + 0.30 * RandomForest + 0.
 | ML Framework | XGBoost, scikit-learn RandomForest, Isolation Forest |
 | Oversampling | SMOTE (imbalanced-learn) |
 | Data Processing | Pandas, NumPy |
+| Document Parsing | IBM Docling (with PyPDF fallback) |
+| Compliance AI | IBM Granite-3.0 Instruct (via local Ollama interface) |
 | Visualization | Chart.js (real-time line & area charts) |
 | Frontend | Vanilla HTML5 + CSS3 + JavaScript |
 | Design | Glassmorphism dark-mode, Google Fonts (Outfit, Space Grotesk) |
 | Audit Security | SHA-256 cryptographic hashing |
 | Server | Python http.server |
-
----
-
-## Team
-
-> Bank of India — PSB's Cybersecurity, Fraud & AI Hackathon 2026
 
 ---
 

@@ -1,5 +1,5 @@
 /* ----------------------------------------------------
-   DESIGN SYSTEM & VARIABLES (Bank of India Dark Theme)
+   DESIGN SYSTEM & VARIABLES (OLED Pure Black Slate Theme)
    ---------------------------------------------------- */
 :root {
     --bg-main: #000000;
@@ -1380,44 +1380,44 @@ body {
 }
 
 /* ----------------------------------------------------
-   GEMMA COMPLIANCE ADVISOR SECTION
+   IBM GRANITE COMPLIANCE ADVISOR SECTION
    ---------------------------------------------------- */
-.gemma-compliance-section {
-    background: rgba(171, 71, 188, 0.03) !important;
-    border: 1px solid rgba(171, 71, 188, 0.15) !important;
+.granite-compliance-section {
+    background: rgba(15, 98, 254, 0.03) !important;
+    border: 1px solid rgba(15, 98, 254, 0.15) !important;
     padding: 1.1rem !important;
     border-radius: 8px;
-    box-shadow: 0 0 15px rgba(171, 71, 188, 0.03);
+    box-shadow: 0 0 15px rgba(15, 98, 254, 0.03);
     margin-bottom: 1.25rem;
 }
 
-.gemma-compliance-section:hover {
-    border-color: rgba(171, 71, 188, 0.35) !important;
-    box-shadow: 0 0 20px rgba(171, 71, 188, 0.08);
+.granite-compliance-section:hover {
+    border-color: rgba(15, 98, 254, 0.35) !important;
+    box-shadow: 0 0 20px rgba(15, 98, 254, 0.08);
 }
 
-.gemma-header {
+.granite-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 0.75rem;
 }
 
-.gemma-status-badge {
+.granite-status-badge {
     font-size: 0.62rem;
     font-weight: 700;
-    color: #ab47bc;
-    background: rgba(171, 71, 188, 0.1);
+    color: #0f62fe;
+    background: rgba(15, 98, 254, 0.1);
     padding: 0.2rem 0.5rem;
     border-radius: 4px;
-    border: 1px solid rgba(171, 71, 188, 0.2);
+    border: 1px solid rgba(15, 98, 254, 0.2);
     display: flex;
     align-items: center;
     gap: 0.25rem;
 }
 
-.btn-gemma {
-    background: linear-gradient(135deg, #ab47bc 0%, #7b1fa2 100%) !important;
+.btn-granite {
+    background: linear-gradient(135deg, #0f62fe 0%, #002d9c 100%) !important;
     color: var(--color-text-light) !important;
     width: 100%;
     font-size: 0.78rem;
@@ -1425,7 +1425,7 @@ body {
     border-radius: 6px;
     border: none;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(171, 71, 188, 0.2);
+    box-shadow: 0 4px 12px rgba(15, 98, 254, 0.2);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1434,44 +1434,44 @@ body {
     font-weight: 700;
 }
 
-.btn-gemma:hover {
+.btn-granite:hover {
     transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(171, 71, 188, 0.35);
+    box-shadow: 0 6px 16px rgba(15, 98, 254, 0.35);
 }
 
-.btn-gemma.loading {
-    background: rgba(171, 71, 188, 0.2) !important;
+.btn-granite.loading {
+    background: rgba(15, 98, 254, 0.2) !important;
     color: rgba(255, 255, 255, 0.5) !important;
     cursor: wait;
     pointer-events: none;
     box-shadow: none;
 }
 
-.gemma-results-box {
+.granite-results-box {
     margin-top: 1.1rem;
     animation: drawerSlideIn 0.3s ease-out;
 }
 
-.gemma-results-box.hidden {
+.granite-results-box.hidden {
     display: none;
 }
 
-.gemma-section {
+.granite-section {
     margin-bottom: 0.95rem;
     border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
     padding-bottom: 0.95rem;
 }
 
-.gemma-section:last-child {
+.granite-section:last-child {
     margin-bottom: 0;
     border-bottom: none;
     padding-bottom: 0;
 }
 
-.gemma-section .subheading {
+.granite-section .subheading {
     font-size: 0.62rem;
     font-weight: 800;
-    color: #ab47bc;
+    color: #0f62fe;
     letter-spacing: 0.8px;
     margin-bottom: 0.45rem;
     display: flex;
@@ -1480,7 +1480,7 @@ body {
     text-transform: uppercase;
 }
 
-.gemma-section p {
+.granite-section p {
     font-size: 0.76rem;
     line-height: 1.5;
     color: var(--color-text-main);

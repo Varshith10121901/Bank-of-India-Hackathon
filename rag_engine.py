@@ -3,10 +3,17 @@ import re
 import requests
 from pypdf import PdfReader
 
+# Optional integration of IBM Docling
+try:
+    from docling.document_converter import DocumentConverter
+    HAS_DOCLING = True
+except ImportError:
+    HAS_DOCLING = False
+
 # Configuration
 GUIDELINES_DIR = "guidelines"
 OLLAMA_API_URL = "http://localhost:11434"
-EMBEDDING_MODEL = "gemma:2b"
+EMBEDDING_MODEL = "granite3-instruct:2b"
 
 class RAGEngine:
     def __init__(self):
@@ -19,7 +26,7 @@ class RAGEngine:
             self.precompute_embeddings()
 
     def load_and_chunk_docs(self):
-        """Load PDFs from guidelines folder, extract text, and split into chunks."""
+        """Load PDFs from guidelines folder, extract text, and split into chunks using Docling or PyPDF."""
         if not os.path.exists(GUIDELINES_DIR):
             print(f"[!] Guidelines directory '{GUIDELINES_DIR}' not found.")
             return
@@ -28,20 +35,26 @@ class RAGEngine:
         for pdf_file in pdf_files:
             filepath = os.path.join(GUIDELINES_DIR, pdf_file)
             try:
-                reader = PdfReader(filepath)
                 doc_title = pdf_file.replace("_", " ").replace(".pdf", "").upper()
-                
-                # Extract text page by page
                 full_text = ""
-                for page in reader.pages:
-                    full_text += page.extract_text() + "\n"
 
-                # Split by sections or double newlines (paragraphs)
+                if HAS_DOCLING:
+                    print(f"[+] RAG: Parsing {pdf_file} using IBM Docling...")
+                    converter = DocumentConverter()
+                    result = converter.convert(filepath)
+                    full_text = result.document.export_to_markdown()
+                else:
+                    # Fallback to standard PyPDF
+                    reader = PdfReader(filepath)
+                    for page in reader.pages:
+                        full_text += page.extract_text() + "\n"
+
+                # Split text into compliance chunks
                 paragraphs = re.split(r'\n\n|\n(?=[A-Z\s]{4,}:|Section\s\d+|Clause\s\d+)', full_text)
                 
                 for idx, para in enumerate(paragraphs):
                     clean_para = para.strip()
-                    if len(clean_para) > 40: # Skip tiny headings/footers
+                    if len(clean_para) > 40:  # Skip tiny fragments
                         self.chunks.append({
                             "id": f"{pdf_file}_{idx}",
                             "source": pdf_file,
@@ -67,7 +80,7 @@ class RAGEngine:
             print("[-] RAG: Ollama service not running. Falling back to keyword search for prototype.")
 
     def get_ollama_embedding(self, text):
-        """Query local Ollama to get vector embedding for text."""
+        """Query local Ollama to get vector embedding using IBM Granite."""
         try:
             response = requests.post(
                 f"{OLLAMA_API_URL}/api/embeddings",
@@ -77,7 +90,7 @@ class RAGEngine:
             if response.status_code == 200:
                 return response.json().get("embedding")
         except Exception as e:
-            print(f"[!] Error generating embedding via Ollama: {e}")
+            print(f"[!] Error generating embedding via Ollama (Granite): {e}")
         return None
 
     def precompute_embeddings(self):
@@ -123,14 +136,12 @@ class RAGEngine:
             chunk_text_lower = chunk["text"].lower()
             for word in query_words:
                 if word in chunk_text_lower:
-                    # Occurrences * weight
                     occurrences = chunk_text_lower.count(word)
                     score += occurrences * weights.get(word, 1.0)
             
             if score > 0:
                 results.append((chunk, score))
                 
-        # Sort by score descending
         results.sort(key=lambda x: x[1], reverse=True)
         return [item[0] for item in results[:num_results]]
 
@@ -139,7 +150,6 @@ class RAGEngine:
         if not self.chunks:
             return []
 
-        # If Ollama is active, use vector search
         if self.is_ollama_active:
             query_embedding = self.get_ollama_embedding(query)
             if query_embedding:
@@ -152,15 +162,12 @@ class RAGEngine:
                 scores.sort(key=lambda x: x[1], reverse=True)
                 return [item[0] for item in scores[:num_results]]
 
-        # Fallback: Keyword search
         return self.keyword_search(query, num_results)
 
 # Instantiate global engine
 engine = RAGEngine()
 
 if __name__ == "__main__":
-    # Standalone Test
-    print("\n--- Running RAG Test Query: 'device sharing emulator' ---")
     results = engine.retrieve("device sharing emulator", num_results=2)
     for i, res in enumerate(results):
         print(f"\nResult {i+1} from {res['source_title']} ({res['source']}):")

@@ -74,12 +74,12 @@ const linkTxnType = document.getElementById('link-txn-type');
 const nodeDevice = document.getElementById('node-device');
 const linkDeviceStatus = document.getElementById('link-device-status');
 
-// Gemma Compliance Advisor DOM elements
-const btnGemmaExplain = document.getElementById('btn-gemma-explain');
-const gemmaResultsBox = document.getElementById('gemma-results-box');
-const gemmaExplanationText = document.getElementById('gemma-explanation-text');
-const gemmaRecommendationText = document.getElementById('gemma-recommendation-text');
-const gemmaCitationsList = document.getElementById('gemma-citations-list');
+// IBM Granite Compliance Advisor DOM elements
+const btnGraniteExplain = document.getElementById('btn-granite-explain');
+const graniteResultsBox = document.getElementById('granite-results-box');
+const graniteExplanationText = document.getElementById('granite-explanation-text');
+const graniteRecommendationText = document.getElementById('granite-recommendation-text');
+const graniteCitationsList = document.getElementById('granite-citations-list');
 
 // ----------------------------------------------------
 // INITIALIZATION
@@ -272,9 +272,9 @@ function setupEventListeners() {
     btnApprove.addEventListener('click', clearTransactionOverride);
     btnBlock.addEventListener('click', blockTransactionOverride);
 
-    // Gemma AI compliance advice
-    if (btnGemmaExplain) {
-        btnGemmaExplain.addEventListener('click', generateGemmaComplianceAdvice);
+    // IBM Granite AI compliance advice
+    if (btnGraniteExplain) {
+        btnGraniteExplain.addEventListener('click', generateGraniteComplianceAdvice);
     }
 }
 
@@ -627,13 +627,13 @@ function selectTransaction(txn) {
     drawerPlaceholder.classList.add('hidden');
     drawerContent.classList.remove('hidden');
 
-    // Reset Gemma AI Advisor state
-    if (gemmaResultsBox) {
-        gemmaResultsBox.classList.add('hidden');
+    // Reset IBM Granite AI Advisor state
+    if (graniteResultsBox) {
+        graniteResultsBox.classList.add('hidden');
     }
-    if (btnGemmaExplain) {
-        btnGemmaExplain.className = "action-btn btn-gemma";
-        btnGemmaExplain.innerHTML = '<i class="fa-solid fa-magnifying-glass-chart"></i> GENERATE COMPLIANCE ADVICE';
+    if (btnGraniteExplain) {
+        btnGraniteExplain.className = "action-btn btn-granite";
+        btnGraniteExplain.innerHTML = '<i class="fa-solid fa-magnifying-glass-chart"></i> GENERATE COMPLIANCE ADVICE';
     }
 
     // Update Drawer Elements
@@ -914,15 +914,15 @@ function showToast(message, type = 'info') {
     }, 4000);
 }
 
-// Gemma AI Compliance RAG Advisor Trigger
-function generateGemmaComplianceAdvice() {
+// IBM Granite AI Compliance RAG Advisor Trigger
+function generateGraniteComplianceAdvice() {
     if (!selectedTxn) return;
     
-    if (!btnGemmaExplain || !gemmaResultsBox || !gemmaExplanationText || !gemmaRecommendationText || !gemmaCitationsList) return;
+    if (!btnGraniteExplain || !graniteResultsBox || !graniteExplanationText || !graniteRecommendationText || !graniteCitationsList) return;
     
     // Set loading state
-    btnGemmaExplain.classList.add('loading');
-    btnGemmaExplain.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> CONSULTING GEMMA COMPLIANCE RAG...';
+    btnGraniteExplain.classList.add('loading');
+    btnGraniteExplain.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> CONSULTING IBM GRANITE COMPLIANCE RAG...';
     
     // Fetch compliance response
     fetch(`/api/explain?index=${selectedTxn.index}`)
@@ -934,15 +934,15 @@ function generateGemmaComplianceAdvice() {
         })
         .then(data => {
             // Restore button
-            btnGemmaExplain.classList.remove('loading');
-            btnGemmaExplain.innerHTML = '<i class="fa-solid fa-magnifying-glass-chart"></i> GENERATE COMPLIANCE ADVICE';
+            btnGraniteExplain.classList.remove('loading');
+            btnGraniteExplain.innerHTML = '<i class="fa-solid fa-magnifying-glass-chart"></i> GENERATE COMPLIANCE ADVICE';
             
             // Populate results
-            gemmaExplanationText.textContent = data.explanation;
-            gemmaRecommendationText.textContent = data.recommendation;
+            graniteExplanationText.textContent = data.explanation;
+            graniteRecommendationText.textContent = data.recommendation;
             
             // Render citations
-            gemmaCitationsList.innerHTML = '';
+            graniteCitationsList.innerHTML = '';
             if (data.citations && data.citations.length > 0) {
                 data.citations.forEach(cit => {
                     const item = document.createElement('div');
@@ -954,20 +954,20 @@ function generateGemmaComplianceAdvice() {
                         </div>
                         <div class="citation-text">"${cit.text}"</div>
                     `;
-                    gemmaCitationsList.appendChild(item);
+                    graniteCitationsList.appendChild(item);
                 });
             } else {
-                gemmaCitationsList.innerHTML = '<div class="text-muted text-center" style="font-size: 0.65rem; padding: 5px;">No direct regulatory citations retrieved. General guidance applied.</div>';
+                graniteCitationsList.innerHTML = '<div class="text-muted text-center" style="font-size: 0.65rem; padding: 5px;">No direct regulatory citations retrieved. General guidance applied.</div>';
             }
             
             // Show results container
-            gemmaResultsBox.classList.remove('hidden');
-            showToast("Gemma compliance report successfully generated.", "success");
+            graniteResultsBox.classList.remove('hidden');
+            showToast("IBM Granite compliance report successfully generated.", "success");
         })
         .catch(err => {
             console.error(err);
-            btnGemmaExplain.classList.remove('loading');
-            btnGemmaExplain.innerHTML = '<i class="fa-solid fa-magnifying-glass-chart"></i> GENERATE COMPLIANCE ADVICE';
+            btnGraniteExplain.classList.remove('loading');
+            btnGraniteExplain.innerHTML = '<i class="fa-solid fa-magnifying-glass-chart"></i> GENERATE COMPLIANCE ADVICE';
             showToast("Failed to fetch advice from local RAG backend.", "alert");
         });
 }
