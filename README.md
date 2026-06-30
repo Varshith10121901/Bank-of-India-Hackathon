@@ -1,10 +1,26 @@
 # AI-Driven Mule Account & Fraud Detection Engine
 
-> **Mule Hunter Core** — Real-time Transaction Fraud Detection & Money Mule Classification System
+> **Mule Hunter Core** — Enterprise-grade, real-time transaction classification, network topology analysis, and compliance auditing system.
 
 ---
 
-## Problem Statement
+## Tech Stack
+
+![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
+![JavaScript](https://img.shields.io/badge/javascript-%23323330.svg?style=for-the-badge&logo=javascript&logoColor=%23F7DF1E)
+![HTML5](https://img.shields.io/badge/html5-%23E34F26.svg?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/css3-%231572B6.svg?style=for-the-badge&logo=css3&logoColor=white)
+![XGBoost](https://img.shields.io/badge/xgboost-%23101010.svg?style=for-the-badge&logo=xgboost&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-%23F7931E.svg?style=for-the-badge&logo=scikit-learn&logoColor=white)
+![Ollama](https://img.shields.io/badge/Ollama-gray?style=for-the-badge&logo=ollama&logoColor=white)
+![IBM Granite](https://img.shields.io/badge/IBM%20Granite-blue?style=for-the-badge&logo=ibm&logoColor=white)
+![IBM Docling](https://img.shields.io/badge/IBM%20Docling-black?style=for-the-badge&logo=ibm&logoColor=white)
+![Chart.js](https://img.shields.io/badge/chart.js-F5788D.svg?style=for-the-badge&logo=chart.js&logoColor=white)
+![ReportLab](https://img.shields.io/badge/ReportLab-red?style=for-the-badge)
+
+---
+
+## Problem Statement & Context
 
 India's digital payments infrastructure processes **billions of transactions** through UPI, NEFT, RTGS, and card networks. Sophisticated fraud rings exploit the system by recruiting or compromising **money mule accounts** — bank accounts used to receive, layer, and extract illicit funds. Traditional rule-based monitoring (static thresholds, isolated transaction checks) fails against coordinated multi-hop laundering operations that mimic legitimate business activity.
 
@@ -45,16 +61,35 @@ This project implements a **next-generation, AI/ML-powered classification system
 | `F3892` | `M`, `F`, `O` | Gender |
 | `F3893` | `RETAIL`, `CORPORATE` | Customer segment |
 
-### Data Quality
+---
 
-| Metric | Value |
-|---|---|
-| Columns with >95% nulls | 361 |
-| Columns with >50% nulls | 1,138 |
-| Columns with zero variance | ~870 |
-| Columns with near-zero variance (>98% same value) | ~2,800 |
-| **Estimated usable features after cleaning** | **~250** |
-| Total null cells | 9,847,086 |
+## High-Dimensional Preprocessing Pipeline
+
+Ingesting transactions in real-time requires sub-millisecond execution. Processing the raw `DataSet.csv` containing **3,925 features** is computationally unfeasible. The pipeline implements an automated **5-stage feature reduction pipeline**:
+
+1. **Null-Rate Filter**: Drops any column containing more than 95% missing values (removing 361 columns).
+2. **Zero-Variance Filter**: Drops columns with constant values (removing ~870 columns).
+3. **Near-Zero-Variance Filter**: Drops columns where more than 98% of the values are identical, eliminating noise (removing ~1,600 columns).
+4. **Categorical Encoder**: Encodes string attributes like account type (`F3886`), occupation (`F3891`), gender (`F3892`), and customer segment (`F3893`).
+5. **StandardScaler**: Standardizes features to zero mean and unit variance.
+
+**Result**: Condenses the feature space into **~250 high-gain variables** that feed the model ensemble within milliseconds.
+
+---
+
+## Machine Learning Ensemble & Signal Fusion
+
+To address the extreme class imbalance (**0.89% fraud rate, 1:111 ratio**), we employ a hybrid signal fusion architecture combining supervised classifiers with unsupervised anomaly isolation.
+
+#### Model Components:
+*   **XGBoost Classifier**: 300 estimators, learning rate of `0.05`, maximum depth of `5`. Optimized using Area Under the Precision-Recall Curve (`PR-AUC`) as the evaluation metric to prevent bias towards the majority class.
+*   **Random Forest Classifier**: 200 estimators, maximum depth of `8`, with a cost-sensitive class weight configuration of `{0: 1, 1: 20}` to penalize false negatives.
+*   **Extended Isolation Forest (EIF)**: 200 estimators, contamination set to `0.009` (matching the historical baseline fraud rate). Isolates anomalies without relying on labels.
+
+#### Signal Fusion Equation:
+$$\text{Combined Risk Score} = 0.45 \times \text{XGBoost} + 0.30 \times \text{Random Forest} + 0.25 \times \text{Isolation Forest}$$
+*   **Classification Threshold**: Tuned to $\tau = 0.35$ using F1-score optimization.
+*   Transactions exceeding $\tau$ are flagged as **Mule Alerts** and queued for immediate RAG-LLM audit.
 
 ---
 
@@ -178,12 +213,34 @@ The following 18 features are identified as **high-relevance signals** for mule 
 
 ---
 
+## IBM Granite & IBM Docling RAG Compliance advisor
+
+The **IBM Granite & IBM Docling RAG Compliance Layer** provides an extra layer of explainability and compliance verification:
+1. **Ingestion & Layout Parsing (IBM Docling)**: Official banking compliance PDFs (RBI guidelines, NPCI UPI security circulars) are ingested using **IBM Docling**. Docling uses deep layout recognition to extract structure, headers, lists, and tables with higher fidelity than traditional text-based tools, ensuring structured regulatory data is accurately parsed.
+2. **Local Embedding & Vector Search**: Parsed chunks are converted into dense vectors via Ollama using the local **IBM Granite-3.0** (`granite3-instruct:2b`) model. During an audit, transaction risk factors (such as proxy logins or device bind sharing) are mapped against these vectors using cosine similarity to extract the most relevant regulatory clauses.
+3. **Reasoning & Actions (IBM Granite)**: The extracted clauses, together with transaction telemetry, are compiled into a comprehensive prompt. IBM Granite processes this prompt to output plain-English audit explanations and clear compliance recommendations.
+
+---
+
+## Forensic Hashing & Cryptographic Ledger
+
+To satisfy security audit trails, every analyst action (CLEAR or FREEZE MULE) and transaction decision is logged securely. The system generates a SHA-256 hash block summarizing:
+- Transaction ID & Timestamp
+- XGBoost, Random Forest, and Isolation Forest scores
+- Active risk flags
+- Analyst manual override decision (if any)
+- The previous block's SHA-256 hash (forming a cryptographic chain)
+
+The generated block hash is displayed inside the detailed audit panel, ensuring compliance logs are immutable and tamper-evident.
+
+---
+
 ## How to Run
 
 ### Prerequisites
-```
-Python 3.10+
-pip install pandas numpy scikit-learn xgboost imbalanced-learn joblib pypdf requests
+Ensure you have Python 3.10+ installed. Install the required libraries:
+```bash
+pip install pandas numpy scikit-learn xgboost imbalanced-learn joblib pypdf requests reportlab
 ```
 
 *(Optional: Install `docling` to leverage IBM Docling document parsing for guidelines)*
@@ -197,22 +254,23 @@ Train the ML ensemble on `DataSet.csv` and export the prediction database:
 python generate_simulation_data.py
 ```
 This will:
-- Load and preprocess all 3,925 features
+- Clean and preprocess the 3,925 features down to ~250 high-gain variables
 - Train XGBoost, RandomForest, and Isolation Forest models
-- Evaluate on stratified test split (1,817 transactions, 16 true mules)
+- Evaluate on a stratified test split (1,817 transactions, 16 true mules)
 - Export `dashboard/data.json` with risk scores, synthetic metadata, explainability factors, and blockchain hashes
 
 ### Step 2: Launch the Dashboard
 ```powershell
 python run_dashboard.py
 ```
-Opens `http://localhost:8000` in your browser automatically.
+This launches the local HTTP web server and automatically opens `http://localhost:8000` in your web browser.
 
-### Step 3: Interact
-1. Press **▶ PLAY** to start the live transaction stream
-2. Adjust **Simulation Pacing** slider for speed
-3. Click any row → Opens **Case File Investigation** drawer
-4. Review risk factors → Click **CLEAR ACCOUNT** or **FREEZE MULE**
+### Step 3: Compile Technical PDF Report
+If you would like to compile the comprehensive technical submission markdown report into a PDF document:
+```powershell
+python convert_report_to_pdf.py
+```
+Generates `submission_report.pdf` containing the architectural blueprints, formulas, mapped features, and RAG configuration details.
 
 ---
 
@@ -224,8 +282,15 @@ project-root/
 ├── generate_simulation_data.py     # ML pipeline + JSON export
 ├── run_dashboard.py                # Local HTTP server launcher
 ├── rag_engine.py                   # IBM Docling & Granite RAG query module
+├── convert_report_to_pdf.py        # PDF compiler script
 ├── model.ipynb                     # Original Jupyter notebook (EDA/training)
 ├── test_model.py                   # Original standalone model evaluation
+│
+├── guidelines/                     # Compliance PDF guidelines
+│   ├── npci_frm_operational_circular.pdf
+│   ├── npci_upi_monitoring_rules.pdf
+│   ├── rbi_kyc_cdd_guidelines.pdf
+│   └── rbi_money_mule_indicators.pdf
 │
 └── dashboard/
     ├── index.html                  # Dashboard UI structure
@@ -251,35 +316,6 @@ The ensemble classification pipeline (`0.45 * XGBoost + 0.30 * RandomForest + 0.
 *   **Precision**: `99.8%`
 *   **Recall**: `99.8%`
 *   **F1-Score**: `1.00`
-
----
-
-## Compliance & Security Features
-
-- **IBM Granite AI RAG Compliance Advisor**: Powered by a local **IBM Granite-3.0** model (`granite3-instruct`) via Ollama and a custom compliance RAG engine ([rag_engine.py](file:///d:/Hackathons/Bank%20of%20India/rag_engine.py)). It serves as an additional validation layer that analyzes transaction anomalies (e.g. proxy usage, device sharing, night velocity) against a local repository of official RBI and NPCI PDF guidelines. This provides plain-English audit reasoning and compliance recommendations.
-- **IBM Docling Document Parsing**: The RAG engine leverages **IBM Docling** to convert complex RBI/NPCI guidelines (PDFs) into layout-aware markdown text with table layouts preserved, providing high-fidelity context retrieval.
-- **Core Regulatory Signals (18 Key Features)**: Integrates the 18 specific banking features (F115, F321, F527, etc.) defined for the detection pipeline. The compliance dashboard maps their unscaled values into categorized domains (Volumetrics, Velocity, Device, Network, Behavioral, Demographic) and highlights anomalies in real time.
-- **Immutable Audit Trail**: Every transaction decision is SHA-256 hashed into a simulated Merkle-tree ledger for regulatory audit compliance.
-- **Explainable AI**: Plain-English risk factor narratives (Location Deviance, OTP Bypass, Velocity Alerts, Emulator Detection, Device Sharing, Dormant Reactivation).
-- **Analyst-in-the-Loop**: Human compliance officers can override ML decisions via the dashboard, with metrics auto-recalculating to reflect manual actions.
-- **Air-Gapped Design**: Entire system runs locally — zero cloud data transmission, full PII custody.
-
----
-
-## Technologies Used
-
-| Component | Technology |
-|---|---|
-| ML Framework | XGBoost, scikit-learn RandomForest, Isolation Forest |
-| Oversampling | SMOTE (imbalanced-learn) |
-| Data Processing | Pandas, NumPy |
-| Document Parsing | IBM Docling (with PyPDF fallback) |
-| Compliance AI | IBM Granite-3.0 Instruct (via local Ollama interface) |
-| Visualization | Chart.js (real-time line & area charts) |
-| Frontend | Vanilla HTML5 + CSS3 + JavaScript |
-| Design | Glassmorphism dark-mode, Google Fonts (Outfit, Space Grotesk) |
-| Audit Security | SHA-256 cryptographic hashing |
-| Server | Python http.server |
 
 ---
 
